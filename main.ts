@@ -1,7 +1,7 @@
 // Perihelion — hand-in program for the make.fun arcade bounty.
 // Copies the static game and its screenshots into the output directory
 // and writes the dossier the judge reads, using the kit's own library.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -19,8 +19,10 @@ const caps = {
   game_path_max_bytes: 1000,
 };
 
-rmSync(out, { recursive: true, force: true });
+// The output directory is a mount the grader owns: never remove or
+// recreate it — clear only the entries inside it, then write fresh.
 mkdirSync(out, { recursive: true });
+for (const name of readdirSync(out)) rmSync(join(out, name), { recursive: true, force: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 
